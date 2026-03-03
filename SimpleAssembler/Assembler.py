@@ -22,3 +22,54 @@ def read_file(path):
     for line in lines:
         clean_lines.append(line.strip()) 
     return clean_lines
+
+def complement_of_2(binary_str):
+    ones_complement = ""
+    for i in binary_str:
+        if i == '0':
+            ones_complement += '1'
+        else:
+            ones_complement += '0'
+    rslt = ""
+    carry = 1
+    for j in reversed(ones_complement):
+        total = int(j) + carry
+        rslt = str(total % 2) + rslt
+        carry = total // 2
+    return rslt[-len(binary_str):]
+
+
+def int_to_binary(value, bits):
+    binary = ""
+    if value>=0:
+        if value == 0:
+            for i in range (bits):
+                binary = "0" + binary
+            return binary
+        while value !=0:
+            remder= value%2
+            binary = str(remder)+ binary
+            value =value//2
+        str_len=len(binary)
+        for i in range (bits):
+            if i>=str_len:
+                binary = "0" + binary
+        if len(binary)> bits:
+            binary =binary[-bits:]
+            return binary
+        else:
+            return binary
+    else:
+        value = value * (-1)
+        while value !=0:
+            remder= value%2
+            binary = str(remder)+ binary
+            value =value//2
+        str_len=len(binary)
+        for i in range (bits):
+            if i>=str_len:
+                binary = "0" + binary
+        if len(binary)> bits:
+            binary =binary[-bits:]
+        p=complement_of_2(binary)
+        return  p 
