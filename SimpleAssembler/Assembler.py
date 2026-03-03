@@ -149,3 +149,47 @@ def parse_inst(line, line_number):
     else:
         inst["type"]= "INVALID"
     return inst
+def validate(inst,label_table ):
+    #Check opcode
+    if inst["type"]=="INVALID":
+        return False,"Invalid opcode"
+    #Check rd register
+    if inst["rd"]!= None:
+        if inst["rd"] not in reg_dict:
+            return False, "Invalid register"
+    #Check rs1 register
+    if inst["rs1"]!=None:
+        if inst["rs1"] not in reg_dict:
+            return False,"Invalid register"
+    #Check rs2 register
+    if inst["rs2"]!= None:
+        if inst["rs2"] not in reg_dict:
+            return False,"Invalid register"
+    # Check immediate
+    if inst["imm"] !=None:
+        try:
+            imm_val=int(inst["imm"])
+        except:
+            return False,"Invalid immediate"
+        #check 12-bit range
+        if inst["type"]=="I":
+            if imm_val<-2048 or imm_val>2047:
+                return False,"Immediate out of range"
+        if inst["type"]=="S":
+            if imm_val<-2048 or imm_val>2047:
+                return False,"Immediate out of range"
+        if inst["type"]=="B":
+            if imm_val<-2048 or imm_val>2047:
+                return False, "Immediate out of range"
+        # check 20-bit range
+        if inst["type"]== "U":
+            if imm_val<-524288 or imm_val>524287:
+                return False,"Immediate out of range"
+        if inst["type"]=="J":
+            if imm_val<-524288 or imm_val>524287:
+                return False,"Immediate out of range"
+    #Check label
+    if inst["label"]!=None:
+        if inst["label"] not in label_table:
+            return False,"Label not found"
+    return True,None
