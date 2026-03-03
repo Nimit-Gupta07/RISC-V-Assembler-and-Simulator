@@ -23,6 +23,7 @@ def read_file(path):
         clean_lines.append(line.strip()) 
     return clean_lines
 
+
 def complement_of_2(binary_str):
     ones_complement = ""
     for i in binary_str:
@@ -38,7 +39,7 @@ def complement_of_2(binary_str):
         carry = total // 2
     return rslt[-len(binary_str):]
 
-
+#using compliment_of_2 to find binary of any integer
 def int_to_binary(value, bits):
     binary = ""
     if value>=0:
@@ -72,8 +73,32 @@ def int_to_binary(value, bits):
         if len(binary)> bits:
             binary =binary[-bits:]
         p=complement_of_2(binary)
-        return  p 
+        return  p
     
+
+#building the label table 
+def build_label_tabel(lines):
+    label_dict={}#this will have labels
+    pc_counter=0
+
+    for line in lines:
+        
+        if line.strip()=="":
+            continue
+            
+        elif ":" in line:
+            label_part=line.split(":")[0].strip()
+            label_dict[label_part]=pc_counter
+
+            instruction_part=line.split(":")[1].strip()# if we have something like "loop:" instead "loop: add rd, rs1,rs2" then pc shouldn't increase
+            if instruction_part=="":
+                continue
+
+        pc_counter+=4
+    return label_dict 
+
+
+# Parsing   
 def parse_inst(line, line_number):
 
     #removing the labels
@@ -149,6 +174,9 @@ def parse_inst(line, line_number):
     else:
         inst["type"]= "INVALID"
     return inst
+
+
+#Validation
 def validate(inst,label_table ):
     #Check opcode
     if inst["type"]=="INVALID":
@@ -175,17 +203,17 @@ def validate(inst,label_table ):
         if inst["type"]=="I":
             if imm_val<-2048 or imm_val>2047:
                 return False,"Immediate out of range"
-        if inst["type"]=="S":
+        elif inst["type"]=="S":
             if imm_val<-2048 or imm_val>2047:
                 return False,"Immediate out of range"
-        if inst["type"]=="B":
+        elif inst["type"]=="B":
             if imm_val<-2048 or imm_val>2047:
                 return False, "Immediate out of range"
         # check 20-bit range
-        if inst["type"]== "U":
+        elif inst["type"]== "U":
             if imm_val<-524288 or imm_val>524287:
                 return False,"Immediate out of range"
-        if inst["type"]=="J":
+        elif inst["type"]=="J":
             if imm_val<-524288 or imm_val>524287:
                 return False,"Immediate out of range"
     #Check label
