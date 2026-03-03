@@ -100,6 +100,7 @@ def parse_inst(line, line_number):
         inst["rd"]=operands[0]
         inst["rs1"]=operands[1]
         inst["rs2"]=operands[2]
+
     elif opcode in I_TYPE:
         #eg "addi ,rd, rs1, imm"
         
@@ -107,6 +108,7 @@ def parse_inst(line, line_number):
         inst["rd"]=operands[0]
         inst["rs1"]=operands[1]
         inst["imm"]=operands[2]
+
     elif opcode in LOAD_TYPE:
         #eg "lw rd, imm(rs1)"
         inst["type"]="I"
@@ -116,3 +118,34 @@ def parse_inst(line, line_number):
         rs1=operands[1][imm_rs1.index("(")+1:imm_rs1.index(")")]#rs1
         inst["imm"]=imm
         inst["rs1"]=rs1
+    
+    elif opcode in S_TYPE:
+        #eg "sw rs2, imm(rs1)"
+
+        inst["type"]="S"
+        inst["rs2"]= operands[0]
+        offset_part=operands[1]
+        imm =offset_part[:offset_part.index("(")]
+        rs1=offset_part[offset_part.index("(")+1 : offset_part.index(")")]
+        inst["rs1"]=rs1
+        inst["imm"]=imm
+    
+    elif opcode in B_TYPE:
+        #eg "beq rs1, rs2, label"
+
+        inst["type"]="B"
+        inst["rs1"],inst["rs2"],inst["label"]=operands
+    
+    elif opcode in U_TYPE:
+        #eg "lui rd, imm"
+        inst["type"]= "U"
+        inst["rd"],inst["imm"]=operands
+
+    elif opcode in J_TYPE:
+        #eg "jal rd, label"
+        
+        inst["type"]="J"
+        inst["rd"], inst["label"]=operands
+    else:
+        inst["type"]= "INVALID"
+    return inst
