@@ -73,3 +73,46 @@ def int_to_binary(value, bits):
             binary =binary[-bits:]
         p=complement_of_2(binary)
         return  p 
+    
+def parse_inst(line, line_number):
+
+    #removing the labels
+
+    if ":" in line:
+        line=line.split(":")[1].strip()
+    if len(line)==0:
+        return None
+    
+    part=line.split(" ")
+    opcode=part[0]
+
+    operands=[] # this will contain all operands
+    for x in line[len(opcode):].split(","):
+        operands.append(x.strip())
+
+    if len(operands)==0:# if we have nothing in operands
+        return None
+    
+    inst= {"rd":None, "label":None, "rs1":None, "rs2":None, "type":None, "opcode":opcode, "line_no":line_number, "imm":None}
+    if opcode in R_TYPE:
+        #eg "add rd, rs1, rs2"
+        inst["type"]="R"
+        inst["rd"]=operands[0]
+        inst["rs1"]=operands[1]
+        inst["rs2"]=operands[2]
+    elif opcode in I_TYPE:
+        #eg "addi ,rd, rs1, imm"
+        
+        inst["type"]="I"
+        inst["rd"]=operands[0]
+        inst["rs1"]=operands[1]
+        inst["imm"]=operands[2]
+    elif opcode in LOAD_TYPE:
+        #eg "lw rd, imm(rs1)"
+        inst["type"]="I"
+        inst["rd"]=operands[0]
+        imm_rs1=operands[1]
+        imm=operands[1][:imm_rs1.index("(")]#immediate
+        rs1=operands[1][imm_rs1.index("(")+1:imm_rs1.index(")")]#rs1
+        inst["imm"]=imm
+        inst["rs1"]=rs1
