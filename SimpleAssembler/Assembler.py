@@ -284,3 +284,29 @@ def encode(inst,label_table,pc):
         rs2 =reg_dict[inst["rs2"]]
 
         return(imm_12+imm_10_5+rs2+rs1+funct3+imm_4_1+imm_11 +opcode_bin)
+    
+    #U Type
+    elif inst["type"]=="U":
+        opcode_bin=OPCODES[opcode]
+        imm=int(inst["imm"])
+        imm_bin_ext=int_to_binary(imm, 20)
+        rd=reg_dict[inst["rd"]]
+        return (imm_bin_ext+rd+opcode_bin)
+
+    # J type
+    elif inst["type"]=="J":
+
+        opcode_bin=OPCODES[opcode]
+        target_pc=label_table[inst["label"]]
+        offset=target_pc-pc
+
+        imm_bin=int_to_binary(offset,21)
+        imm_20=imm_bin[0]
+        imm_10_1=imm_bin[10:20]
+        imm_11=imm_bin[9]
+        imm_19_12=imm_bin[1:9]
+        rd=reg_dict[inst["rd"]]
+
+        return (imm_20+imm_19_12+imm_11+imm_10_1+rd+opcode_bin)
+
+    
