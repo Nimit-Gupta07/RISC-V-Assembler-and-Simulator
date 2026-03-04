@@ -308,5 +308,21 @@ def encode(inst,label_table,pc):
         rd=reg_dict[inst["rd"]]
 
         return (imm_20+imm_19_12+imm_11+imm_10_1+rd+opcode_bin)
+    
+    # S type
+    elif inst["type"]=="S":
+        opcode_bin=OPCODES[opcode]
+        funct3=FUNCT3[opcode]
+        imm_val=int(inst["imm"])
+        imm_bin=int_to_binary(imm_val, 12)
+        rs2=reg_dict[inst["rs2"]]
+        rs1=reg_dict[inst["rs1"]]
+        imm_11_5=imm_bin[:7]
+        imm_4_0=imm_bin[7:]
+        return (imm_11_5+rs2+rs1+funct3+imm_4_0+opcode_bin)
+    
+    # else: error message
+    else:
+        raise Exception("Unsupported instruction type")
 
     
