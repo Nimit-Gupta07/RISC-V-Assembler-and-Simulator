@@ -272,7 +272,7 @@ def encode(inst,label_table,pc):
         # label offset
         target_pc=label_table[inst["label"]]
         offset=target_pc-pc
-        imm_bin=to_bin(offset,13)  # 13 bits for branch
+        imm_bin=int_to_binary(offset,13)  # 13 bits for branch
         # Rearranged format
         opcode_bin=OPCODES[opcode]
         imm_10_5 =imm_bin[2:8]
