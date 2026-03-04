@@ -325,4 +325,39 @@ def encode(inst,label_table,pc):
     else:
         raise Exception("Unsupported instruction type")
 
+# main 
+def main(input_file, output_file):
+    lines = read_file(input_file)
+    label_table = build_label_tabel(lines)
+    error_list=[]
+    output_list=[]
+    pc_count=0
+    line_no=1
+    for line in lines:
+        if line=="":
+            line_no+=1
+            continue
+        inst=parse_inst(line,line_no)
+        if inst ==None:
+            line_no+=1
+            continue
+        result, error_type=validate(inst,label_table)
+        if result == False:
+            error_list.append(f"Error at line {line_no}: {error_type}")
+            break
+        binary= encode(inst,label_table,pc_count)
+        output_list.append(binary)
+        pc_count+=4
+        line_no+=1
+
+    #output
     
+    with open(output_file,"w")as file:
+        if len(error_list)!=0:
+            for i in error_list:
+                file.write(i + "\n")
+        else:
+            for j in output_list:
+                file.write(j +"\n")
+        
+
