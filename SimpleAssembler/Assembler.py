@@ -1,4 +1,7 @@
 # declaring the instructions and their type in a set
+import opcode
+
+
 R_TYPE = {"add", "sub", "slt", "sltu","xor", "sll","srl" ,"or" ,"and"}
 I_TYPE = {"addi", "sltiu", "jalr"}
 LOAD_TYPE = {"lw"}
@@ -263,3 +266,21 @@ def encode(inst,label_table,pc):
         opcode_bin=OPCODES[opcode]
 
         return (imm+rs1+funct3+rd+opcode_bin)
+    
+    #For B type
+    elif inst["type"]=="B":
+        # label offset
+        target_pc=label_table[inst["label"]]
+        offset=target_pc-pc
+        imm_bin=to_bin(offset,13)  # 13 bits for branch
+        # Rearranged format
+        opcode_bin=OPCODES[opcode]
+        imm_10_5 =imm_bin[2:8]
+        imm_12=imm_bin[0]
+        imm_11= imm_bin[1]
+        imm_4_1=imm_bin[8:12]
+        rs1=reg_dict[inst["rs1"]]
+        funct3=FUNCT3[opcode]
+        rs2 =reg_dict[inst["rs2"]]
+
+        return(imm_12+imm_10_5+rs2+rs1+funct3+imm_4_1+imm_11 +opcode_bin)
