@@ -1,5 +1,4 @@
 # declaring the instructions and their type in a set
-import opcode
 
 
 R_TYPE = {"add", "sub", "slt", "sltu","xor", "sll","srl" ,"or" ,"and"}
@@ -307,7 +306,7 @@ def encode(inst,label_table,pc):
         imm_19_12=imm_bin[1:9]
         rd=reg_dict[inst["rd"]]
 
-        return (imm_20+imm_19_12+imm_11+imm_10_1+rd+opcode_bin)
+        return (imm_20+imm_10_1+imm_11+imm_19_12+rd+opcode_bin)
     
     # S type
     elif inst["type"]=="S":
