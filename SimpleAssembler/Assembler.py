@@ -127,74 +127,95 @@ def parse_inst(line, line_number):
         return None
     
     inst= {"rd":None, "label":None, "rs1":None, "rs2":None, "type":None, "opcode":opcode, "line_no":line_number, "imm":None}
-    if opcode in R_TYPE:
-        #eg "add rd, rs1, rs2"
-        inst["type"]="R"
-        inst["rd"]=operands[0]
-        inst["rs1"]=operands[1]
-        inst["rs2"]=operands[2]
+    
+    try:
+        if opcode in R_TYPE:
+            #eg "add rd, rs1, rs2"
+            inst["type"]="R"
+            inst["rd"]=operands[0]
+            inst["rs1"]=operands[1]
+            inst["rs2"]=operands[2]
 
-    elif opcode in I_TYPE:
-        #eg "addi ,rd, rs1, imm"
+        elif opcode in I_TYPE:
+            #eg "addi ,rd, rs1, imm"
+            
+            inst["type"]="I"
+            inst["rd"]=operands[0]
+            #jalr supports both jalr rd rs1 imm and jalr rd imm(rs1)
+            if len(operands)==2 and "(" in opcode[1] and ")" in opcode[1]:
+                imm_rs1=operands[1]
+                
+                idx_of_bracket_1=imm_rs1.index("(")
+                idx_of_bracket_2=imm_rs1.index(")")
+
+                inst["imm"]=imm_rs1[:idx_of_bracket_1]
+                inst["rs1"]=imm_rs1[idx_of_bracket_1+1:idx_of_bracket_2]
+            else: 
+                inst["rs1"]=operands[1]
+                inst["imm"]=operands[2]
+
+        elif opcode in LOAD_TYPE:
+            #eg "lw rd, imm(rs1)"
+            inst["type"]="I"
+            inst["rd"]=operands[0]
+            imm_rs1=operands[1]
+            imm=operands[1][:imm_rs1.index("(")]#immediate
+            rs1=operands[1][imm_rs1.index("(")+1:imm_rs1.index(")")]#rs1
+            inst["imm"]=imm
+            inst["rs1"]=rs1
         
-        inst["type"]="I"
-        inst["rd"]=operands[0]
-        inst["rs1"]=operands[1]
-        inst["imm"]=operands[2]
+        elif opcode in S_TYPE:
+            #eg "sw rs2, imm(rs1)"
 
-    elif opcode in LOAD_TYPE:
-        #eg "lw rd, imm(rs1)"
-        inst["type"]="I"
-        inst["rd"]=operands[0]
-        imm_rs1=operands[1]
-        imm=operands[1][:imm_rs1.index("(")]#immediate
-        rs1=operands[1][imm_rs1.index("(")+1:imm_rs1.index(")")]#rs1
-        inst["imm"]=imm
-        inst["rs1"]=rs1
-    
-    elif opcode in S_TYPE:
-        #eg "sw rs2, imm(rs1)"
-
-        inst["type"]="S"
-        inst["rs2"]= operands[0]
-        offset_part=operands[1]
-        imm =offset_part[:offset_part.index("(")]
-        rs1=offset_part[offset_part.index("(")+1 : offset_part.index(")")]
-        inst["rs1"]=rs1
-        inst["imm"]=imm
-    
-    elif opcode in B_TYPE:
-        #eg "beq rs1, rs2, label"
-
-        inst["type"]="B"
-        inst["rs1"]=operands[0]
-        inst["rs2"]=operands[1]
-        try:
-            inst["imm"]=str(int(operands[2],0))
-        except:
-            inst["label"]=operands[2]
-    
-    elif opcode in U_TYPE:
-        #eg "lui rd, imm"
-        inst["type"]= "U"
-        inst["rd"],inst["imm"]=operands
-
-    elif opcode in J_TYPE:
-        #eg "jal rd, label"
+            inst["type"]="S"
+            inst["rs2"]= operands[0]
+            offset_part=operands[1]
+            imm =offset_part[:offset_part.index("(")]
+            rs1=offset_part[offset_part.index("(")+1 : offset_part.index(")")]
+            inst["rs1"]=rs1
+            inst["imm"]=imm
         
-        inst["type"]="J"
-        inst["rd"]=operands[0]
-        try:
-            inst["imm"]=str(int(operands[1],0))
-        except:
-            inst["label"]=operands[1]
-    else:
-        inst["type"]= "INVALID"
-    return inst
+        elif opcode in B_TYPE:
+            #eg "beq rs1, rs2, label"
+
+            inst["type"]="B"
+            inst["rs1"]=operands[0]
+            inst["rs2"]=operands[1]
+            try:
+                inst["imm"]=str(int(operands[2],0))
+            except:
+                inst["label"]=operands[2]
+        
+        elif opcode in U_TYPE:
+            #eg "lui rd, imm"
+            inst["type"]= "U"
+            inst["rd"],inst["imm"]=operands
+
+        elif opcode in J_TYPE:
+            #eg "jal rd, label"
+            
+            inst["type"]="J"
+            inst["rd"]=operands[0]
+            try:
+                inst["imm"]=str(int(operands[1],0))
+            except:
+                inst["label"]=operands[1]
+        else:
+            inst["type"]= "INVALID"
+        return inst
+    
+    except:
+        inst["type"]= "INVALID_SYNTAX"
+        return inst
 
 
 #Validation
 def validate(inst,label_table ):
+    
+    # If we have invalid syntax then
+    if inst["type"]=="INVALID_SYNTAX":
+        return False, "Invalid Syntax"
+    
     #Check opcode
     if inst["type"]=="INVALID":
         return False,"Invalid opcode"
@@ -308,7 +329,7 @@ def encode(inst,label_table,pc):
     elif inst["type"]=="J":
 
         opcode_bin=OPCODES[opcode]
-        #J type offset can come from a label or numeic immediate
+        #J-type offset can come from a label or numeic immediate
         if inst["label"] is not None:
             target_pc=label_table[inst["label"]]
             offset=target_pc-pc
@@ -391,5 +412,6 @@ def main(input_file, output_file):
 if __name__=="__main__":
     import sys
     main(sys.argv[1],sys.argv[2])
-        
 
+
+    
