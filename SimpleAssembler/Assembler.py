@@ -367,6 +367,14 @@ def is_virtual_halt(inst):#true if correct statement for virtual halt is given
         return (True)
     else :
         return False
+    
+def lastinst(lines):
+    reversed_lines=reversed(lines)
+    counter=len(lines)
+    for line in reversed_lines:
+        if line.strip()!="":
+            return line,counter
+        counter-=1
 
 # main 
 def main(input_file, output_file):
@@ -377,9 +385,10 @@ def main(input_file, output_file):
     pc_count=0
     line_no=1
 
-    if is_virtual_halt(parse_inst(lines[-1],len(lines)-1))==False:
+    line,error_at_line=lastinst(lines)
+    if is_virtual_halt(parse_inst(line,error_at_line))==False:
         with open(output_file,"w") as f:
-            f.write("Error with Halt\n")
+            f.write(f"Virtual halt missing at line {error_at_line}\n")
         return 
     
     for line in lines:
