@@ -1,1 +1,1 @@
-Error with Halt
+Virtual halt missing at line 24

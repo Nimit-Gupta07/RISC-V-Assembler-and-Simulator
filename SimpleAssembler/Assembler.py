@@ -142,7 +142,7 @@ def parse_inst(line, line_number):
             inst["type"]="I"
             inst["rd"]=operands[0]
             #jalr supports both jalr rd rs1 imm and jalr rd imm(rs1)
-            if len(operands)==2 and "(" in opcode[1] and ")" in opcode[1]:
+            if len(operands)==2 and "(" in operands[1] and ")" in operands[1]:
                 imm_rs1=operands[1]
                 
                 idx_of_bracket_1=imm_rs1.index("(")
@@ -367,7 +367,7 @@ def is_virtual_halt(inst):#true if correct statement for virtual halt is given
         return (True)
     else :
         return False
-    
+#we get last instruction via this so even if there are blank lines at the end we still get the output as the last written instruction    
 def lastinst(lines):
     reversed_lines=reversed(lines)
     counter=len(lines)
@@ -384,11 +384,11 @@ def main(input_file, output_file):
     output_list=[]
     pc_count=0
     line_no=1
-
+    #cheking virtual halt
     line,error_at_line=lastinst(lines)
     if is_virtual_halt(parse_inst(line,error_at_line))==False:
         with open(output_file,"w") as f:
-            f.write(f"Virtual halt missing at line {error_at_line}\n")
+            f.write(f"Virtual halt missing at line {error_at_line}\n")#if no virtual halt found write this in the output file and return
         return 
     
     for line in lines:
