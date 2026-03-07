@@ -167,7 +167,12 @@ def parse_inst(line, line_number):
         #eg "beq rs1, rs2, label"
 
         inst["type"]="B"
-        inst["rs1"],inst["rs2"],inst["label"]=operands
+        inst["rs1"]=operands[0]
+        inst["rs2"]=operands[1]
+        try:
+            inst["imm"]=str(int(operands[2],0))
+        except:
+            inst["label"]=operands[2]
     
     elif opcode in U_TYPE:
         #eg "lui rd, imm"
@@ -178,7 +183,11 @@ def parse_inst(line, line_number):
         #eg "jal rd, label"
         
         inst["type"]="J"
-        inst["rd"], inst["label"]=operands
+        inst["rd"]=operands[0]
+        try:
+            inst["imm"]=str(int(operands[1],0))
+        except:
+            inst["label"]=operands[1]
     else:
         inst["type"]= "INVALID"
     return inst
@@ -268,11 +277,14 @@ def encode(inst,label_table,pc):
     
     #For B type
     elif inst["type"]=="B":
-        # label offset
-        target_pc=label_table[inst["label"]]
-        offset=target_pc-pc
-        imm_bin=int_to_binary(offset,13)  # 13 bits for branch
-        # Rearranged format
+        #B-type offset can come from a label or numeric immediate
+        if inst["label"] is not None:
+            target_pc=label_table[inst["label"]]
+            offset=target_pc-pc
+        else:
+            offset=int(inst["imm"])
+        imm_bin=int_to_binary(offset,13)  #13 bits for branch
+        #Rearranged format
         opcode_bin=OPCODES[opcode]
         imm_10_5 =imm_bin[2:8]
         imm_12=imm_bin[0]
@@ -296,8 +308,12 @@ def encode(inst,label_table,pc):
     elif inst["type"]=="J":
 
         opcode_bin=OPCODES[opcode]
-        target_pc=label_table[inst["label"]]
-        offset=target_pc-pc
+        #J type offset can come from a label or numeic immediate
+        if inst["label"] is not None:
+            target_pc=label_table[inst["label"]]
+            offset=target_pc-pc
+        else:
+            offset=int(inst["imm"])
 
         imm_bin=int_to_binary(offset,21)
         imm_20=imm_bin[0]
