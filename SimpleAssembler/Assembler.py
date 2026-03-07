@@ -323,6 +323,13 @@ def encode(inst,label_table,pc):
     # else: error message
     else:
         raise Exception("Unsupported instruction type")
+    
+
+def is_virtual_halt(inst):#true if correct statement for virtual halt is given
+    if inst["opcode"]=="beq" and inst["rs1"]=="zero" and inst["rs2"]=="zero" and inst["imm"]=="0" and inst["label"] ==None:
+        return (True)
+    else :
+        return False
 
 # main 
 def main(input_file, output_file):
@@ -332,6 +339,12 @@ def main(input_file, output_file):
     output_list=[]
     pc_count=0
     line_no=1
+
+    if is_virtual_halt(parse_inst(lines[-1],len(lines)-1))==False:
+        with open(output_file,"w") as f:
+            f.write("Error with Halt\n")
+        return 
+    
     for line in lines:
         if line=="":
             line_no+=1
@@ -358,5 +371,9 @@ def main(input_file, output_file):
         else:
             for j in output_list:
                 file.write(j +"\n")
+
+if __name__=="__main__":
+    import sys
+    main(sys.argv[1],sys.argv[2])
         
 
