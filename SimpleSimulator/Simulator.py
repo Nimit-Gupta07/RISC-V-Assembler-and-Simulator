@@ -12,8 +12,15 @@ VIRTUAL_HALT="00000000000000000000000001100011"
 PC=0
 
 #sign extend(to be completed)
-def extend(st):
-    return 0
+def extend(string1):
+    k= len(string1)
+    binr=0
+    for i in range(0,k):
+        ing = int(string1[i])
+        binr = binr + ing *(2**(k-i-1))
+    if string1[0]=="1":
+        binr = binr- (2**k)
+    return binr
 
 #breaking the instructions
 def decode(line):
