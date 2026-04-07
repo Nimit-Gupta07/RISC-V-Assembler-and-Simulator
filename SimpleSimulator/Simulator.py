@@ -4,7 +4,7 @@ def load(path):
     with open(path,"r") as f:
         for line in f:
             line=line.strip()
-            if line!=None:
+            if line!="":
                 instr.append(line)
 
 #PC and Virtual halt
@@ -35,19 +35,67 @@ def decode(line):
     
     instructions={"opcode":opcode,"rd":rd,"funct3":funct3,"rs1":rs1,"rs2":rs2,"funct7":funct7,"imm_i":imm_i,"imm_u":imm_u}
     return instructions
+#to be completed
+def print_state(out):
+    pass
+
+def execute_i(f):
+    pass
+def execute_r(f):
+    pass
+def execute_load(f):
+    pass
+def execute_store(f):
+    pass
+def execute_lui(f):
+    pass
+def execute_branch(f,line):
+    pass
+def execute_auipc(f):
+    pass
+def execute_jal(f,line):
+    pass
+def execute_jalr(f):
+    pass
+
+
     
 
 def runner(out):
     global PC
     while True:
         line=instr[PC//4]
-        f=decode[line]
+        f=decode(line)
         op=f["opcode"]
         
         # execute an instruction
         #increment pc
         #print the output
-
+        result=None
+        
+        if op=="0010011":
+            execute_i(f)
+        elif op=="0110011":
+            execute_r(f)
+        elif op=="0000011":
+            result=execute_load(f)
+        elif op=="0100011":
+            result=execute_store(f)
+        elif op=="0110111":
+            execute_lui(f)
+        elif op=="1100011":
+            execute_branch(f,line)
+        elif op=="0010111":
+            execute_auipc(f)
+        elif op=="1101111":
+            execute_jal(f,line)
+        elif op=="1100111":
+            execute_jalr(f)
+        if result=="HALT":
+            return
+        if op not in ["1100011","1101111","1100111"]:
+            PC=PC+4
+        print_state(out)
         if(line==VIRTUAL_HALT):
             break
 
