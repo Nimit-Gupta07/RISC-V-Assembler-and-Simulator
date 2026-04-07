@@ -38,11 +38,55 @@ def decode(line):
 #to be completed
 def print_state(out):
     pass
-
+# made the registers
+register=[0]*32
+def reg_write(rd,val):
+    if rd!=0:
+        if val>2**31-1:
+            pass #will be handled later  
+        elif val<-2**31:
+            pass #will be handled later 
+        register[rd]=val
+#to be completed 
+def int_to_binary(value, bits):
+    pass
+#to be completed
 def execute_i(f):
     pass
 def execute_r(f):
-    pass
+    x=register[f["rs1"]]
+    y=register[f["rs2"]]
+    f3,f7=f["funct3"], f["funct7"]
+
+    if f3==0 and f7==0:#add
+        result=x+y
+    if f3==0 and f7==32:#sub
+        result=x-y
+    elif f3==7 and f7==0:#and
+        result=x&y
+    elif f3==6 and f7==0:#or
+        result=x|y
+    elif f3==4 and f7==0:#xor
+        result=x^y
+    elif f3==1 and f7==0:#sll
+        result=x*2**y
+    elif f3==5 and f7==0:#srl
+        if x<0:
+            x=int(int_to_binary(x,32),2)#producing positive integer equivalents of negative number by treating signed binaries as unsigned 
+        result =x//2**y
+    elif f3==2 and f7==0:#slt
+        if x<y:
+            result =1
+        else: result=0
+    elif f3==3 and f7==0:#stlu
+        if x<0:
+            x=int(int_to_binary(x,32),2)#producing positive integer equivalents of negative number by treating signed binaries as unsigned 
+        if y<0:
+            y=int(int_to_binary(y,32),2)#producing positive integer equivalents of negative number by treating signed binaries as unsigned 
+        result=int(x<y)
+    else:
+        result=0
+    reg_write(f["rd"],result)
 def execute_load(f):
     pass
 def execute_store(f):
