@@ -136,8 +136,19 @@ def ex_store(f, inst):
     mem[addr]= register[f["rs2"]]%(2**32)
     return (None, None)
 
+def ex_i(f):
+    rs1=register[f["rs1"]]
+    imm=f["imm_i"]
+    funct3= f["funct3"]
 
-    
+    if funct3==0:
+        reg_write(f["rd"], rs1 + imm)
+
+    elif funct3==3:
+        rs1_u=int(int_to_binary(rs1,32),2)
+        imm_u=int(int_to_binary(imm,32), 2)
+        reg_write(f["rd"],1 if rs1_u < imm_u else 0)
+
 
 def runner(out):
     global PC
@@ -150,15 +161,15 @@ def runner(out):
         #increment pc
         #print the output
         result=None
-        
+        err=None
         if op=="0010011":
-            execute_i(f)
+            ex_i(f)
         elif op=="0110011":
             execute_r(f)
         elif op=="0000011":
-            result=ex_load(f)
+            result,err=ex_load(f)
         elif op=="0100011":
-            result=ex_store(f)
+            result,err=ex_store(f,line)
         elif op=="0110111":
             execute_lui(f)
         elif op=="1100011":
@@ -171,6 +182,10 @@ def runner(out):
             execute_jalr(f)
         if result=="HALT":
             return
+        
+        if result=="HALT":
+            out.write(err+"\n")
+
         if op not in ["1100011","1101111","1100111"]:
             PC=PC+4
         print_state(out)
