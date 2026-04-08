@@ -53,8 +53,7 @@ def reg_write(rd,val):
 def int_to_binary(value, bits):
     pass
 #to be completed
-def execute_i(f):
-    pass
+
 def execute_r(f):
     x=register[f["rs1"]]
     y=register[f["rs2"]]
@@ -89,10 +88,7 @@ def execute_r(f):
     else:
         result=0
     reg_write(f["rd"],result)
-def execute_load(f):
-    pass
-def execute_store(f):
-    pass
+
 def execute_lui(f):
     shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
     reg_write(f["rd"],shifted)#practically storing upper 20 as lowe 12 are 0
@@ -110,12 +106,36 @@ def execute_jalr(f):
     global PC
     pastpc=PC
     imm=f["imm_i"]
-    reg_write(f["rd"],pastpc)
+    reg_write(f["rd"],pastpc+4)
     PC=register[f["rs1"]]+imm
 
 
 def hexConv(n,width=8):
-    pass
+    if(n==0):
+        return "0"*width 
+    result=""
+    while(n>0):
+        rem=n%16
+        if(rem==10):
+            digit='A'
+        elif(rem==11):
+            digit='B'
+        elif(rem==12):
+            digit='C'
+        elif(rem==13):
+            digit='D'
+        elif(rem==14):
+            digit='E'
+        elif(rem==15):
+            digit='F'
+        else:
+            digit=str(rem)
+        result = digit + result
+        n=n//16
+    while len(result) < width:
+        result = "0" + result
+    
+    return result
 
 def validMem(addr):
     return{
