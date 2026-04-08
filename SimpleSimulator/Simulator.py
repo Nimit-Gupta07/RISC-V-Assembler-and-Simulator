@@ -106,7 +106,31 @@ def execute_jalr(f):
 
 
 def hexConv(n,width=8):
-    pass
+    if(n==0):
+        return "0"*width 
+    result=""
+    while(n>0):
+        rem=n%16
+        if(rem==10):
+            digit='A'
+        elif(rem==11):
+            digit='B'
+        elif(rem==12):
+            digit='C'
+        elif(rem==13):
+            digit='D'
+        elif(rem==14):
+            digit='E'
+        elif(rem==15):
+            digit='F'
+        else:
+            digit=str(rem)
+        result = digit + result
+        n=n//16
+    while len(result) < width:
+        result = "0" + result
+    
+    return result
 
 def validMem(addr):
     pass
