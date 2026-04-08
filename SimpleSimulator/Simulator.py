@@ -94,46 +94,32 @@ def execute_load(f):
 def execute_store(f):
     pass
 def execute_lui(f):
-    pass
+    shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
+    reg_write(f["rd"],shifted)#practically storing upper 20 as lowe 12 are 0
 def execute_branch(f,line):
     pass
 def execute_auipc(f):
-    pass
+    shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
+    reg_write(f["rd"],PC+shifted)
 def execute_jal(f,line):
-    pass
+    global PC
+    immj=line[0]+line[12:20]+line[11]+line[1:11]+str(0)
+    reg_write(f["rd"],PC+4)
+    PC=PC+extend(immj)
 def execute_jalr(f):
-    pass
+    global PC
+    pastpc=PC
+    imm=f["imm_i"]
+    reg_write(f["rd"],pastpc)
+    PC=register[f["rs1"]]+imm
 
 
 def hexConv(n,width=8):
-    if(n==0):
-        return "0"*width 
-    result=""
-    while(n>0):
-        rem=n%16
-        if(rem==10):
-            digit='A'
-        elif(rem==11):
-            digit='B'
-        elif(rem==12):
-            digit='C'
-        elif(rem==13):
-            digit='D'
-        elif(rem==14):
-            digit='E'
-        elif(rem==15):
-            digit='F'
-        else:
-            digit=str(rem)
-        result = digit + result
-        n=n//16
-    while len(result) < width:
-        result = "0" + result
-    
-    return result
+    pass
 
 def validMem(addr):
-    pass
+    return{
+        0x00010000<=addr<=0x0001007F}
 
 def ex_load(f):
     addr=(register[f["rs1"]]+f["imm_i"])
