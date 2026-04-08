@@ -11,6 +11,8 @@ def load(path):
 VIRTUAL_HALT="00000000000000000000000001100011"
 PC=0
 
+mem={}
+
 #sign extend(to be completed)
 def extend(string1):
     k= len(string1)
@@ -103,6 +105,38 @@ def execute_jalr(f):
     pass
 
 
+def hexConv(n,width=8):
+    pass
+
+def validMem(addr):
+    pass
+
+def ex_load(f):
+    addr=(register[f["rs1"]]+f["imm_i"])
+    if (addr<0) :
+        return ("HALT",f"Error: Can not have negative memory address, memory access error in load at PC=0x{hexConv(PC)}")
+    if (addr%4 !=0):
+        return ("HALT",f"Error: misaligned memory access at address 0x{hexConv(addr)} during load at PC=0x{hexConv(PC)}")
+    if not validMem(addr):
+        return ("HALT",f"Error: invalid memory access at address 0x{hexConv(addr)} during load at PC=0x{hexConv(PC)}")
+    
+    reg_write(f["rd"],mem.get(addr,0))
+    return(None,None)
+    
+def ex_store(f, inst):
+    imm=extend(inst[0:7] +inst[20:25])
+    addr=(register[f["rs1"]] +imm)
+    if (addr<0) :
+        return ("HALT",f"Error: Can not have negative memory address, memory access error in store at PC=0x{hexConv(PC)}")
+    if (addr%4!=0):
+        return ("HALT", f"Error: misaligned memory access at address 0x{hexConv(addr)} during store at PC=0x{hexConv(PC)}")
+    if not validMem(addr):
+        return ("HALT", f"Error: invalid memory access at address 0x{hexConv(addr)} during store at PC=0x{hexConv(PC)}")
+
+    mem[addr]= register[f["rs2"]]%(2**32)
+    return (None, None)
+
+
     
 
 def runner(out):
@@ -122,9 +156,9 @@ def runner(out):
         elif op=="0110011":
             execute_r(f)
         elif op=="0000011":
-            result=execute_load(f)
+            result=ex_load(f)
         elif op=="0100011":
-            result=execute_store(f)
+            result=ex_store(f)
         elif op=="0110111":
             execute_lui(f)
         elif op=="1100011":
