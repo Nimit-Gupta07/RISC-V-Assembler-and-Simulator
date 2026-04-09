@@ -108,7 +108,7 @@ def execute_r(f):
 
     if f3==0 and f7==0:#add
         result=x+y
-    if f3==0 and f7==32:#sub
+    elif f3==0 and f7==32:#sub
         result=x-y
     elif f3==7 and f7==0:#and
         result=x&y
