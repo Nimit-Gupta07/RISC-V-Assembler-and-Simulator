@@ -44,9 +44,9 @@ register[2]=0x0000017C#declare stack pointer
 def reg_write(rd,val):
     if rd!=0:
         if val>2**31-1:
-            pass #will be handled later  
+            val=extend(int_to_binary(val, 32))#taking first 32 bits  
         elif val<-2**31:
-            pass #will be handled later 
+            val=extend(int_to_binary(val, 32))#taking first 32 bits 
         register[rd]=val
 
 
@@ -184,6 +184,8 @@ def execute_jalr(f):
     pastpc=PC
     imm=f["imm_i"]
     reg_write(f["rd"],pastpc+4)
+    if PC%2==0:#making lsb 0
+        PC-=1
     PC=register[f["rs1"]]+imm
 
 
@@ -219,7 +221,7 @@ def validMem(addr):#checks for addr within stack range or memeory range
         0x00010000<=addr<=0x0001007F or 0x00000100<=addr<=0x0000017F)
 
 def ex_load(f):
-    addr=(register[f["rs1"]]+f["imm_i"])
+    addr=extend(int_to_binary((register[f["rs1"]]+f["imm_i"]), 32))#overflow handelling taking upper 32 bits only
     if (addr<0) :
         return ("HALT",f"Error: Can not have negative memory address, memory access error in load at PC=0x{hexConv(PC)}")
     if (addr%4 !=0):
@@ -232,7 +234,7 @@ def ex_load(f):
     
 def ex_store(f, inst):
     imm=extend(inst[0:7] +inst[20:25])
-    addr=(register[f["rs1"]] +imm)
+    addr=extend(int_to_binary((register[f["rs1"]] +imm), 32))#overflow handelling taking upper 32 bits only
     if (addr<0) :
         return ("HALT",f"Error: Can not have negative memory address, memory access error in store at PC=0x{hexConv(PC)}")
     if (addr%4!=0):
@@ -240,7 +242,7 @@ def ex_store(f, inst):
     if not validMem(addr):
         return ("HALT", f"Error: invalid memory access at address 0x{hexConv(addr)} during store at PC=0x{hexConv(PC)}")
 
-    mem[addr]= register[f["rs2"]]%(2**32)
+    mem[addr]= register[f["rs2"]]
     return (None, None)
 
 def ex_i(f):
@@ -301,7 +303,7 @@ def runner(out):
             execute_jalr(f)        
         if result=="HALT":
             out.write(err+"\n")
-
+            return
         if op not in ["1100011","1101111","1100111"]:
             PC=PC+4
         regprinter=print_state()
