@@ -213,9 +213,9 @@ def hexConv(n,width=8):
     
     return result
 
-def validMem(addr):
-    return{
-        0x00010000<=addr<=0x0001007F}
+def validMem(addr):#checks for addr within stack range or memeory range
+    return(
+        0x00010000<=addr<=0x0001007F or 0x00000100<=addr<=0x0000017F)
 
 def ex_load(f):
     addr=(register[f["rs1"]]+f["imm_i"])
