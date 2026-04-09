@@ -137,7 +137,7 @@ def execute_r(f):
     reg_write(f["rd"],result)
 
 def execute_lui(f):
-    shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
+    shifted=f["imm_u"]*(2**12)#shifted by 12 0s in terms of binary
     reg_write(f["rd"],shifted)#practically storing upper 20 as lowe 12 are 0
 
 
@@ -177,7 +177,7 @@ def execute_jal(f,line):
     immj=line[0]+line[12:20]+line[11]+line[1:11]+str(0)
     reg_write(f["rd"],PC+4)
     PC=PC+extend(immj)
-    
+
 def execute_jalr(f):
     global PC
     pastpc=PC
