@@ -169,13 +169,15 @@ def execute_branch(f,line):
 
 
 def execute_auipc(f):
-    shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
+    shifted=f["imm_u"]*(2**12)#shifted by 12 0s in terms of binary
     reg_write(f["rd"],PC+shifted)
+
 def execute_jal(f,line):
     global PC
     immj=line[0]+line[12:20]+line[11]+line[1:11]+str(0)
     reg_write(f["rd"],PC+4)
     PC=PC+extend(immj)
+    
 def execute_jalr(f):
     global PC
     pastpc=PC
