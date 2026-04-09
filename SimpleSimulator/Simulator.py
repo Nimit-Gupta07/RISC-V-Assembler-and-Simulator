@@ -92,8 +92,35 @@ def execute_r(f):
 def execute_lui(f):
     shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
     reg_write(f["rd"],shifted)#practically storing upper 20 as lowe 12 are 0
+
+
 def execute_branch(f,line):
-    pass
+    global PC
+    bdec= line[0]+line[24]+line[1:7]+line[20:24]+'0'
+    imm=extend(bdec)
+    a=register[f["rs1"]]
+    b=register[f["rs2"]]
+    f3 =f["funct3"]
+    if f3==0:  #beq
+        cond= (a==b)
+    elif f3==1: #bne
+        cond=a!=b
+    elif f3==4:  #blt
+        cond=a<b 
+    elif f3==5:  #bge
+        cond=(a>=b)
+    elif f3==6:  #bltu
+        cond= (int(int_to_binary(a,32),2)) < (int(int_to_binary(b,32),2))
+    elif f3==7:  #bgeu
+        cond = (int(int_to_binary(a,32),2)) >= (int(int_to_binary(b,32),2))
+    else:
+        cond=False
+    if cond:
+        PC+=imm
+    else:
+        PC+=4
+
+
 def execute_auipc(f):
     shifted=f["imm_u"](2*12)#shifted by 12 0s in terms of binary
     reg_write(f["rd"],PC+shifted)
