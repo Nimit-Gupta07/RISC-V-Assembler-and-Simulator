@@ -40,6 +40,7 @@ def decode(line):
 
 # made the registers
 register=[0]*32
+register[2]=0x0000017C#declare stack pointer
 def reg_write(rd,val):
     if rd!=0:
         if val>2**31-1:
@@ -256,7 +257,6 @@ def ex_i(f):
         reg_write(f["rd"],1 if rs1_u < imm_u else 0)
 
 def print_state():#obtaining PC value and register values at any instance
-    register[2]=0x0000017C#declare stack pointer
     PC_and_stat_of_regs="0b"+int_to_binary(PC,32)
     for regs in register:
         PC_and_stat_of_regs=PC_and_stat_of_regs+" "+"0b"+int_to_binary(regs,32)
