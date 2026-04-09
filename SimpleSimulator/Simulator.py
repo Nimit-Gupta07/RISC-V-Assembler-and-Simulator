@@ -298,10 +298,7 @@ def runner(out):
         elif op=="1101111":
             execute_jal(f,line)
         elif op=="1100111":
-            execute_jalr(f)
-        if result=="HALT":
-            return
-        
+            execute_jalr(f)        
         if result=="HALT":
             out.write(err+"\n")
 
