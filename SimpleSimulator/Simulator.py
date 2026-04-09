@@ -37,9 +37,7 @@ def decode(line):
     
     instructions={"opcode":opcode,"rd":rd,"funct3":funct3,"rs1":rs1,"rs2":rs2,"funct7":funct7,"imm_i":imm_i,"imm_u":imm_u}
     return instructions
-#to be completed
-def print_state(out):
-    pass
+
 # made the registers
 register=[0]*32
 def reg_write(rd,val):
@@ -101,7 +99,7 @@ def int_to_binary(value, bits):
             binary =binary[-bits:]
         p=complement_of_2(binary)
         return  p
-#to be completed
+
 
 def execute_r(f):
     x=register[f["rs1"]]
@@ -255,6 +253,18 @@ def ex_i(f):
         imm_u=int(int_to_binary(imm,32), 2)
         reg_write(f["rd"],1 if rs1_u < imm_u else 0)
 
+def print_state():#obtaining PC value and register values at any instance
+    PC_and_stat_of_regs="0b"+int_to_binary(PC,32)
+    for regs in register:
+        PC_and_stat_of_regs=PC_and_stat_of_regs+" "+"0b"+int_to_binary(regs,32)
+    fstring=PC_and_stat_of_regs+"\n"
+    return fstring
+def pmem():#each memory address and its value at, if anything is not present at that address then 0
+    fstring=""
+    for i in range(32):
+        addr=0x00010000+i*4
+        fstring+="0x"+hexConv(addr)+":0b"+int_to_binary(int(mem.get(addr,0)),32)+"\n"
+    return fstring
 
 def runner(out):
     global PC
@@ -294,9 +304,12 @@ def runner(out):
 
         if op not in ["1100011","1101111","1100111"]:
             PC=PC+4
-        print_state(out)
+        regprinter=print_state()
+        out.write(regprinter)
         if(line==VIRTUAL_HALT):
             break
+    memprinter=pmem()
+    out.write(memprinter)
 
         
 
