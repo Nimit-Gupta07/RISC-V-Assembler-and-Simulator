@@ -118,11 +118,11 @@ def execute_r(f):
     elif f3==4 and f7==0:#xor
         result=x^y
     elif f3==1 and f7==0:#sll
-        result=x*2**y
+        result=x*2**(y%32)
     elif f3==5 and f7==0:#srl
         if x<0:
             x=int(int_to_binary(x,32),2)#producing positive integer equivalents of negative number by treating signed binaries as unsigned 
-        result =x//2**y
+        result =x//2**(y%32)
     elif f3==2 and f7==0:#slt
         if x<y:
             result =1
