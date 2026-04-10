@@ -279,7 +279,7 @@ def runner(out):
             f=decode(line)
             op=f["opcode"]
         except:
-            sys.stderr.write("Error: INVALID LINE AT PC ADDRESS 0x",hexConv(PC))
+            sys.stderr.write(f"Error: INVALID LINE AT PC ADDRESS 0x {hexConv(PC)}")
             return
 
         # execute an instruction
@@ -306,7 +306,7 @@ def runner(out):
         elif op=="1100111":
             execute_jalr(f)
         else:
-            sys.stderr.write("Error: INVALID OPCODE AT PC ADDRESS 0x",hexConv(PC))
+            sys.stderr.write(f"Error: INVALID OPCODE AT PC ADDRESS 0x {hexConv(PC)}")
             return        
         if result=="HALT":
             sys.stderr.write(err+"\n")
