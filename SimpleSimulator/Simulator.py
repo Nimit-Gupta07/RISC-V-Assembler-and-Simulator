@@ -280,6 +280,7 @@ def runner(out):
             op=f["opcode"]
         except:
             sys.stderr.write("Error: INVALID LINE AT PC ADDRESS 0x",hexConv(PC))
+            return
 
         # execute an instruction
         #increment pc
